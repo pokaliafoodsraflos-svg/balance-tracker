@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>متابعة الرصيد بالفروع</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    body { background: #f0f2f5; font-family: 'Segoe UI', Tahoma, sans-serif; padding: 20px; }
+    .card { border-radius: 20px; border: none; box-shadow: 0 8px 20px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    .card-header { background: #fff; font-weight: bold; border-radius: 20px 20px 0 0 !important; }
+    .balance-positive { color: #198754; font-weight: bold; }
+    .balance-negative { color: #dc3545; font-weight: bold; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="text-center mb-4">
+    <h2><i class="fas fa-chart-line"></i> متابعة الرصيد بالفروع</h2>
+    <p class="text-muted">نظام بسيط لمتابعة أرصدة العملاء حسب الفروع</p>
+  </div>
+
+  <ul class="nav nav-tabs" id="mainTab" role="tablist">
+    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#customersTab">العملاء</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#branchesTab">الفروع</a></li>
+  </ul>
+
+  <div class="tab-content mt-3">
+    <div class="tab-pane fade show active" id="customersTab">
+      <div class="card">
+        <div class="card-header"><i class="fas fa-users"></i> قائمة العملاء</div>
+        <div class="card-body">
+          <input type="text" id="searchCustomer" class="form-control mb-3" placeholder="بحث عن عميل...">
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead><tr><th>رقم العميل</th><th>الاسم</th><th>الرصيد الحالي</th><th>الإجراءات</th></tr></thead>
+              <tbody id="customersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="branchesTab">
+      <div class="card">
+        <div class="card-header"><i class="fas fa-store"></i> إدارة الفروع</div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead><tr><th>ID</th><th>العميل</th><th>اسم الفرع</th><th>اللوكيشن</th></tr></thead>
+              <tbody id="branchesTbody"></tbody>
+            </table>
+          </div>
+          <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#addBranchModal"><i class="fas fa-plus"></i> إضافة فرع</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- مودالات -->
+<div class="modal fade" id="ledgerModal" tabindex="-1">
+  <div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 id="ledgerModalTitle">سجل الحركات</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div class="row mb-3"><div class="col-md-6"><strong>الرصيد الحالي:</strong> <span id="ledgerBalance" class="badge bg-primary">0.00</span></div><div class="col-md-6 text-start"><button class="btn btn-sm btn-warning" id="addManualBalanceBtn"><i class="fas fa-edit"></i> تعديل الرصيد</button></div></div>
+      <div class="table-responsive"><table class="table table-bordered table-sm"><thead><tr><th>التاريخ</th><th>النوع</th><th>المرجع</th><th>مدين</th><th>دائن</th><th>الرصيد التراكمي</th><th>ملاحظات</th></tr></thead><tbody id="ledgerTbody"></tbody></table></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="modal fade" id="manualBalanceModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5>تعديل الرصيد يدوياً</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="manualCustomerId">
+      <select id="manualType" class="form-control mb-2"><option value="زيادة">زيادة الرصيد</option><option value="خصم">خصم الرصيد</option></select>
+      <input type="number" id="manualAmount" class="form-control mb-2" placeholder="المبلغ">
+      <input type="text" id="manualNotes" class="form-control mb-2" placeholder="سبب التعديل">
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" id="confirmManualBalance">حفظ</button></div>
+  </div></div>
+</div>
+
+<div class="modal fade" id="addBranchModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5>إضافة فرع</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <select id="newBranchCustomer" class="form-control mb-2"><option value="">اختر العميل</option></select>
+      <input type="text" id="newBranchName" class="form-control mb-2" placeholder="اسم الفرع">
+      <input type="text" id="newBranchLocation" class="form-control mb-2" placeholder="رابط اللوكيشن">
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" id="confirmAddBranch">حفظ</button></div>
+  </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbwvYVV4ENxKSvGK1jIgLeCcJof5SgbEHBEwWZr6M0jbkSNpd4Iwbr8HbyLYTIzweOki/exec";
+  function safeNumber(v){ return isNaN(Number(v))?0:Number(v); }
+  function escapeHtml(s){ return String(s||'').replace(/[&<>]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]||m); }
+  function formatDate(v){ if(!v)return ''; const d=new Date(v); return isNaN(d)?v:d.toLocaleDateString('ar-EG'); }
+
+  async function apiCall(action, method='GET', body=null, params={}){
+    let url=API_URL;
+    if(method==='GET'){ const q=new URLSearchParams({action,...params}); url+='?'+q.toString(); }
+    const opts={method, headers:{'Content-Type':'application/json'}};
+    if(body) opts.body=JSON.stringify(body);
+    const res=await fetch(url, opts);
+    const text=await res.text();
+    try{ return JSON.parse(text); }catch(e){ throw new Error('API error'); }
+  }
+
+  async function loadCustomers(){
+    try{
+      const data=await apiCall('getCustomers');
+      if(data.success && data.customers){
+        renderCustomers(data.customers);
+        const sel=document.getElementById('newBranchCustomer');
+        sel.innerHTML='<option value="">اختر العميل</option>';
+        data.customers.forEach(c=>{
+          const opt=document.createElement('option');
+          opt.value=c.customer_id; opt.textContent=c.customer_name; sel.appendChild(opt);
+        });
+      }
+    }catch(e){ alert('فشل تحميل العملاء'); }
+  }
+
+  function renderCustomers(customers){
+    const tbody=document.getElementById('customersTbody');
+    const search=(document.getElementById('searchCustomer')?.value||'').toLowerCase();
+    tbody.innerHTML='';
+    customers.filter(c=>(c.customer_name||'').toLowerCase().includes(search)).forEach(c=>{
+      const bal=c.balance||0;
+      tbody.innerHTML+=`
+        <tr>
+          <td>${escapeHtml(c.customer_id)}</td>
+          <td>${escapeHtml(c.customer_name)}</td>
+          <td class="${bal>=0?'balance-positive':'balance-negative'}">${bal.toFixed(2)}</td>
+          <td><button class="btn btn-sm btn-info" onclick="viewLedger('${escapeHtml(c.customer_id)}','${escapeHtml(c.customer_name)}')"><i class="fas fa-book"></i> سجل</button></td>
+        </tr>
+      `;
+    });
+  }
+
+  async function loadBranches(){
+    try{
+      const data=await apiCall('getBranches');
+      const tbody=document.getElementById('branchesTbody');
+      tbody.innerHTML='';
+      if(data.success && data.branches){
+        data.branches.forEach(b=>{
+          tbody.innerHTML+=`
+            <tr>
+              <td>${escapeHtml(b.id)}</td>
+              <td>${escapeHtml(b.customer_name)}</td>
+              <td>${escapeHtml(b.branch_name)}</td>
+              <td>${b.location_link?`<a href="${escapeHtml(b.location_link)}" target="_blank">فتح</a>`:'-'}</td>
+            </tr>
+          `;
+        });
+      }
+    }catch(e){}
+  }
+
+  let currentCustomerId='';
+  async function viewLedger(id, name){
+    currentCustomerId=id;
+    document.getElementById('ledgerModalTitle').innerText=`سجل: ${name}`;
+    try{
+      const bal=await apiCall('getCustomerBalance','GET',null,{customer_id:id});
+      document.getElementById('ledgerBalance').innerText=(bal.balance||0).toFixed(2);
+      const data=await apiCall('getCustomerLedger','GET',null,{customer_id:id});
+      const tbody=document.getElementById('ledgerTbody');
+      tbody.innerHTML='';
+      if(data.success && data.ledger){
+        data.ledger.forEach(t=>{
+          tbody.innerHTML+=`
+            <tr>
+              <td>${formatDate(t.date)}</td>
+              <td>${escapeHtml(t.type)}</td>
+              <td>${escapeHtml(t.reference||'')}</td>
+              <td>${(t.debit||0).toFixed(2)}</td>
+              <td>${(t.credit||0).toFixed(2)}</td>
+              <td>${(t.balance||0).toFixed(2)}</td>
+              <td>${escapeHtml(t.note||'')}</td>
+            </tr>
+          `;
+        });
+      } else tbody.innerHTML='<tr><td colspan="7">لا توجد حركات</td></tr>';
+      new bootstrap.Modal(document.getElementById('ledgerModal')).show();
+    }catch(e){ alert('خطأ في التحميل'); }
+  }
+
+  document.getElementById('addManualBalanceBtn')?.addEventListener('click', function(){
+    document.getElementById('manualCustomerId').value=currentCustomerId;
+    document.getElementById('manualAmount').value='';
+    document.getElementById('manualNotes').value='';
+    new bootstrap.Modal(document.getElementById('manualBalanceModal')).show();
+  });
+
+  document.getElementById('confirmManualBalance')?.addEventListener('click', async function(){
+    const cid=document.getElementById('manualCustomerId').value;
+    const type=document.getElementById('manualType').value;
+    const amount=document.getElementById('manualAmount').value;
+    const notes=document.getElementById('manualNotes').value;
+    if(!amount || Number(amount)<=0){ alert('أدخل مبلغ صحيح'); return; }
+    try{
+      const res=await apiCall('addBalanceAdjustment','POST',{action:'addBalanceAdjustment', customer_id:cid, date:new Date().toISOString().split('T')[0], type, amount:Number(amount), notes});
+      if(res.success){
+        alert('تم التحديث');
+        bootstrap.Modal.getInstance(document.getElementById('manualBalanceModal')).hide();
+        bootstrap.Modal.getInstance(document.getElementById('ledgerModal')).hide();
+        loadCustomers();
+      }else alert('فشل');
+    }catch(e){ alert('خطأ'); }
+  });
+
+  document.getElementById('confirmAddBranch')?.addEventListener('click', async function(){
+    const cid=document.getElementById('newBranchCustomer').value;
+    const name=document.getElementById('newBranchName').value.trim();
+    const loc=document.getElementById('newBranchLocation').value.trim();
+    if(!cid || !name){ alert('املأ البيانات'); return; }
+    const customerName=document.getElementById('newBranchCustomer').options[document.getElementById('newBranchCustomer').selectedIndex]?.text;
+    try{
+      const res=await apiCall('addBranch','POST',{action:'addBranch', customer_id:cid, customer_name:customerName, branch_name:name, location_link:loc});
+      if(res.success){ alert('تم الإضافة'); bootstrap.Modal.getInstance(document.getElementById('addBranchModal')).hide(); loadBranches(); }
+      else alert('فشل');
+    }catch(e){ alert('خطأ'); }
+  });
+
+  document.getElementById('searchCustomer')?.addEventListener('input', loadCustomers);
+
+  window.addEventListener('DOMContentLoaded', async function(){
+    await loadCustomers();
+    await loadBranches();
+  });
+</script>
+</body>
+</html>
