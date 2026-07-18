@@ -27,6 +27,7 @@
   </ul>
 
   <div class="tab-content mt-3">
+    <!-- العملاء -->
     <div class="tab-pane fade show active" id="customersTab">
       <div class="card">
         <div class="card-header"><i class="fas fa-users"></i> قائمة العملاء</div>
@@ -42,6 +43,7 @@
       </div>
     </div>
 
+    <!-- الفروع -->
     <div class="tab-pane fade" id="branchesTab">
       <div class="card">
         <div class="card-header"><i class="fas fa-store"></i> إدارة الفروع</div>
@@ -97,43 +99,69 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+  // ========== API ==========
   const API_URL = "https://script.google.com/macros/s/AKfycbwvYVV4ENxKSvGK1jIgLeCcJof5SgbEHBEwWZr6M0jbkSNpd4Iwbr8HbyLYTIzweOki/exec";
-  function safeNumber(v){ return isNaN(Number(v))?0:Number(v); }
+
+  // ========== دوال مساعدة ==========
+  function safeNumber(v){ return isNaN(Number(v)) ? 0 : Number(v); }
   function escapeHtml(s){ return String(s||'').replace(/[&<>]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]||m); }
   function formatDate(v){ if(!v)return ''; const d=new Date(v); return isNaN(d)?v:d.toLocaleDateString('ar-EG'); }
 
-  async function apiCall(action, method='GET', body=null, params={}){
-    let url=API_URL;
-    if(method==='GET'){ const q=new URLSearchParams({action,...params}); url+='?'+q.toString(); }
-    const opts={method, headers:{'Content-Type':'application/json'}};
-    if(body) opts.body=JSON.stringify(body);
-    const res=await fetch(url, opts);
-    const text=await res.text();
-    try{ return JSON.parse(text); }catch(e){ throw new Error('API error'); }
+  // ========== JSONP Request ==========
+  function jsonpRequest(action, params, callback) {
+    const script = document.createElement('script');
+    const callbackName = 'jsonp_callback_' + Date.now();
+
+    window[callbackName] = function(data) {
+      delete window[callbackName];
+      document.body.removeChild(script);
+      callback(data);
+    };
+
+    let url = API_URL + '?action=' + action + '&callback=' + callbackName;
+    for (let key in params) {
+      url += '&' + key + '=' + encodeURIComponent(params[key]);
+    }
+
+    script.src = url;
+    script.onerror = function() {
+      delete window[callbackName];
+      document.body.removeChild(script);
+      callback({ success: false, error: 'Network error' });
+    };
+
+    document.body.appendChild(script);
   }
 
-  async function loadCustomers(){
-    try{
-      const data=await apiCall('getCustomers');
-      if(data.success && data.customers){
+  // ========== تحميل العملاء ==========
+  function loadCustomers() {
+    jsonpRequest('getCustomers', {}, function(data) {
+      if (data.success && data.customers) {
         renderCustomers(data.customers);
-        const sel=document.getElementById('newBranchCustomer');
-        sel.innerHTML='<option value="">اختر العميل</option>';
-        data.customers.forEach(c=>{
-          const opt=document.createElement('option');
-          opt.value=c.customer_id; opt.textContent=c.customer_name; sel.appendChild(opt);
-        });
+        // تحديث قائمة العملاء في إضافة فرع
+        const sel = document.getElementById('newBranchCustomer');
+        if (sel) {
+          sel.innerHTML = '<option value="">اختر العميل</option>';
+          data.customers.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.customer_id;
+            opt.textContent = c.customer_name;
+            sel.appendChild(opt);
+          });
+        }
+      } else {
+        alert('فشل تحميل العملاء');
       }
-    }catch(e){ alert('فشل تحميل العملاء'); }
+    });
   }
 
-  function renderCustomers(customers){
-    const tbody=document.getElementById('customersTbody');
-    const search=(document.getElementById('searchCustomer')?.value||'').toLowerCase();
-    tbody.innerHTML='';
-    customers.filter(c=>(c.customer_name||'').toLowerCase().includes(search)).forEach(c=>{
-      const bal=c.balance||0;
-      tbody.innerHTML+=`
+  function renderCustomers(customers) {
+    const tbody = document.getElementById('customersTbody');
+    const search = (document.getElementById('searchCustomer')?.value || '').toLowerCase();
+    tbody.innerHTML = '';
+    customers.filter(c => (c.customer_name||'').toLowerCase().includes(search)).forEach(c => {
+      const bal = c.balance || 0;
+      tbody.innerHTML += `
         <tr>
           <td>${escapeHtml(c.customer_id)}</td>
           <td>${escapeHtml(c.customer_name)}</td>
@@ -144,97 +172,136 @@
     });
   }
 
-  async function loadBranches(){
-    try{
-      const data=await apiCall('getBranches');
-      const tbody=document.getElementById('branchesTbody');
-      tbody.innerHTML='';
-      if(data.success && data.branches){
-        data.branches.forEach(b=>{
-          tbody.innerHTML+=`
+  // ========== تحميل الفروع ==========
+  function loadBranches() {
+    jsonpRequest('getBranches', {}, function(data) {
+      const tbody = document.getElementById('branchesTbody');
+      tbody.innerHTML = '';
+      if (data.success && data.branches) {
+        data.branches.forEach(b => {
+          tbody.innerHTML += `
             <tr>
               <td>${escapeHtml(b.id)}</td>
               <td>${escapeHtml(b.customer_name)}</td>
               <td>${escapeHtml(b.branch_name)}</td>
-              <td>${b.location_link?`<a href="${escapeHtml(b.location_link)}" target="_blank">فتح</a>`:'-'}</td>
+              <td>${b.location_link ? `<a href="${escapeHtml(b.location_link)}" target="_blank">فتح</a>` : '-'}</td>
             </tr>
           `;
         });
       }
-    }catch(e){}
+    });
   }
 
-  let currentCustomerId='';
-  async function viewLedger(id, name){
-    currentCustomerId=id;
-    document.getElementById('ledgerModalTitle').innerText=`سجل: ${name}`;
-    try{
-      const bal=await apiCall('getCustomerBalance','GET',null,{customer_id:id});
-      document.getElementById('ledgerBalance').innerText=(bal.balance||0).toFixed(2);
-      const data=await apiCall('getCustomerLedger','GET',null,{customer_id:id});
-      const tbody=document.getElementById('ledgerTbody');
-      tbody.innerHTML='';
-      if(data.success && data.ledger){
-        data.ledger.forEach(t=>{
-          tbody.innerHTML+=`
+  // ========== عرض سجل الحركات ==========
+  let currentCustomerId = '';
+
+  function viewLedger(id, name) {
+    currentCustomerId = id;
+    document.getElementById('ledgerModalTitle').innerText = `سجل: ${name}`;
+
+    // جلب الرصيد
+    jsonpRequest('getCustomerBalance', { customer_id: id }, function(balData) {
+      document.getElementById('ledgerBalance').innerText = (balData.balance || 0).toFixed(2);
+    });
+
+    // جلب الدفتر
+    jsonpRequest('getCustomerLedger', { customer_id: id }, function(data) {
+      const tbody = document.getElementById('ledgerTbody');
+      tbody.innerHTML = '';
+      if (data.success && data.ledger) {
+        data.ledger.forEach(t => {
+          tbody.innerHTML += `
             <tr>
               <td>${formatDate(t.date)}</td>
               <td>${escapeHtml(t.type)}</td>
-              <td>${escapeHtml(t.reference||'')}</td>
-              <td>${(t.debit||0).toFixed(2)}</td>
-              <td>${(t.credit||0).toFixed(2)}</td>
-              <td>${(t.balance||0).toFixed(2)}</td>
-              <td>${escapeHtml(t.note||'')}</td>
+              <td>${escapeHtml(t.reference || '')}</td>
+              <td>${(t.debit || 0).toFixed(2)}</td>
+              <td>${(t.credit || 0).toFixed(2)}</td>
+              <td>${(t.balance || 0).toFixed(2)}</td>
+              <td>${escapeHtml(t.note || '')}</td>
             </tr>
           `;
         });
-      } else tbody.innerHTML='<tr><td colspan="7">لا توجد حركات</td></tr>';
+      } else {
+        tbody.innerHTML = '<tr><td colspan="7">لا توجد حركات</td></tr>';
+      }
       new bootstrap.Modal(document.getElementById('ledgerModal')).show();
-    }catch(e){ alert('خطأ في التحميل'); }
+    });
   }
 
-  document.getElementById('addManualBalanceBtn')?.addEventListener('click', function(){
-    document.getElementById('manualCustomerId').value=currentCustomerId;
-    document.getElementById('manualAmount').value='';
-    document.getElementById('manualNotes').value='';
+  // ========== تعديل الرصيد يدوياً ==========
+  document.getElementById('addManualBalanceBtn')?.addEventListener('click', function() {
+    document.getElementById('manualCustomerId').value = currentCustomerId;
+    document.getElementById('manualAmount').value = '';
+    document.getElementById('manualNotes').value = '';
     new bootstrap.Modal(document.getElementById('manualBalanceModal')).show();
   });
 
-  document.getElementById('confirmManualBalance')?.addEventListener('click', async function(){
-    const cid=document.getElementById('manualCustomerId').value;
-    const type=document.getElementById('manualType').value;
-    const amount=document.getElementById('manualAmount').value;
-    const notes=document.getElementById('manualNotes').value;
-    if(!amount || Number(amount)<=0){ alert('أدخل مبلغ صحيح'); return; }
-    try{
-      const res=await apiCall('addBalanceAdjustment','POST',{action:'addBalanceAdjustment', customer_id:cid, date:new Date().toISOString().split('T')[0], type, amount:Number(amount), notes});
-      if(res.success){
-        alert('تم التحديث');
+  document.getElementById('confirmManualBalance')?.addEventListener('click', function() {
+    const cid = document.getElementById('manualCustomerId').value;
+    const type = document.getElementById('manualType').value;
+    const amount = document.getElementById('manualAmount').value;
+    const notes = document.getElementById('manualNotes').value;
+
+    if (!amount || Number(amount) <= 0) {
+      alert('أدخل مبلغ صحيح');
+      return;
+    }
+
+    jsonpRequest('addBalanceAdjustment', {
+      customer_id: cid,
+      date: new Date().toISOString().split('T')[0],
+      type: type,
+      amount: Number(amount),
+      notes: notes
+    }, function(res) {
+      if (res.success) {
+        alert('تم تحديث الرصيد بنجاح');
         bootstrap.Modal.getInstance(document.getElementById('manualBalanceModal')).hide();
         bootstrap.Modal.getInstance(document.getElementById('ledgerModal')).hide();
-        loadCustomers();
-      }else alert('فشل');
-    }catch(e){ alert('خطأ'); }
+        loadCustomers(); // تحديث القائمة
+      } else {
+        alert('فشل التحديث');
+      }
+    });
   });
 
-  document.getElementById('confirmAddBranch')?.addEventListener('click', async function(){
-    const cid=document.getElementById('newBranchCustomer').value;
-    const name=document.getElementById('newBranchName').value.trim();
-    const loc=document.getElementById('newBranchLocation').value.trim();
-    if(!cid || !name){ alert('املأ البيانات'); return; }
-    const customerName=document.getElementById('newBranchCustomer').options[document.getElementById('newBranchCustomer').selectedIndex]?.text;
-    try{
-      const res=await apiCall('addBranch','POST',{action:'addBranch', customer_id:cid, customer_name:customerName, branch_name:name, location_link:loc});
-      if(res.success){ alert('تم الإضافة'); bootstrap.Modal.getInstance(document.getElementById('addBranchModal')).hide(); loadBranches(); }
-      else alert('فشل');
-    }catch(e){ alert('خطأ'); }
+  // ========== إضافة فرع ==========
+  document.getElementById('confirmAddBranch')?.addEventListener('click', function() {
+    const cid = document.getElementById('newBranchCustomer').value;
+    const name = document.getElementById('newBranchName').value.trim();
+    const loc = document.getElementById('newBranchLocation').value.trim();
+
+    if (!cid || !name) {
+      alert('املأ البيانات');
+      return;
+    }
+
+    const customerName = document.getElementById('newBranchCustomer').options[document.getElementById('newBranchCustomer').selectedIndex]?.text;
+
+    jsonpRequest('addBranch', {
+      customer_id: cid,
+      customer_name: customerName,
+      branch_name: name,
+      location_link: loc
+    }, function(res) {
+      if (res.success) {
+        alert('تم إضافة الفرع');
+        bootstrap.Modal.getInstance(document.getElementById('addBranchModal')).hide();
+        loadBranches();
+      } else {
+        alert('فشل إضافة الفرع');
+      }
+    });
   });
 
+  // ========== البحث ==========
   document.getElementById('searchCustomer')?.addEventListener('input', loadCustomers);
 
-  window.addEventListener('DOMContentLoaded', async function(){
-    await loadCustomers();
-    await loadBranches();
+  // ========== بدء التشغيل ==========
+  window.addEventListener('DOMContentLoaded', function() {
+    loadCustomers();
+    loadBranches();
   });
 </script>
 </body>
