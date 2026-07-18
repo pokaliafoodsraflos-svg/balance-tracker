@@ -108,30 +108,30 @@
   function formatDate(v){ if(!v)return ''; const d=new Date(v); return isNaN(d)?v:d.toLocaleDateString('ar-EG'); }
 
   // ========== JSONP Request ==========
-  function jsonpRequest(action, params, callback) {
-    const script = document.createElement('script');
-    const callbackName = 'jsonp_callback_' + Date.now();
+function jsonpRequest(action, params, callback) {
+  const script = document.createElement('script');
+  const callbackName = 'jsonp_callback_' + Date.now();
 
-    window[callbackName] = function(data) {
-      delete window[callbackName];
-      document.body.removeChild(script);
-      callback(data);
-    };
+  window[callbackName] = function(data) {
+    delete window[callbackName];
+    document.body.removeChild(script);
+    callback(data);
+  };
 
-    let url = API_URL + '?action=' + action + '&callback=' + callbackName;
-    for (let key in params) {
-      url += '&' + key + '=' + encodeURIComponent(params[key]);
-    }
-
-    script.src = url;
-    script.onerror = function() {
-      delete window[callbackName];
-      document.body.removeChild(script);
-      callback({ success: false, error: 'Network error' });
-    };
-
-    document.body.appendChild(script);
+  let url = API_URL + '?action=' + action + '&callback=' + callbackName;
+  for (let key in params) {
+    url += '&' + key + '=' + encodeURIComponent(params[key]);
   }
+
+  script.src = url;
+  script.onerror = function() {
+    delete window[callbackName];
+    document.body.removeChild(script);
+    callback({ success: false, error: 'Network error' });
+  };
+
+  document.body.appendChild(script);
+}
 
   // ========== تحميل العملاء ==========
   function loadCustomers() {
