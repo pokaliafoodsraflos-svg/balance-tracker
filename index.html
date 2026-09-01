@@ -641,7 +641,7 @@
     updateSummary();
   }
 
-  // ========== ✅ دالة التحديث الرئيسية (مع حل مشكلة الخصم) ==========
+  // ========== ✅ دالة التحديث الرئيسية (مع حل مشكلة الخصمين معاً) ==========
   function updateSummary() {
     let subtotal = 0;
     let totalVat = 0;
@@ -655,13 +655,12 @@
     const discountPercentInput = document.getElementById('discountPercent');
     const discountVatCheckbox = document.getElementById('discountVatCheckbox');
 
-    // 1. قراءة القيم من الحقول (دون تعديلها)
+    // 1. قراءة القيم من الحقول
     let numericDiscount = safeNumber(discountInput?.value);
     let percent = safeNumber(discountPercentInput?.value);
 
-    // 2. حساب الخصم النسبي (على الإجمالي بما في ذلك الضريبة)
-    const baseForPercent = subtotal + totalVat;
-    const percentDiscount = (percent * baseForPercent) / 100;
+    // 2. حساب الخصم النسبي على subtotal فقط (بدون ضريبة)
+    const percentDiscount = (percent * subtotal) / 100;
 
     // 3. الخصم الأساسي = الرقمي + النسبي
     let discount = numericDiscount + percentDiscount;
@@ -989,7 +988,7 @@
       date: document.getElementById('invoiceDate')?.value || new Date().toISOString().split('T')[0],
       po_number: document.getElementById('poNumber').value,
       tax_invoice_number: document.getElementById('taxInvoiceNumber')?.value || "",
-      discount: finalDiscount, // ✅ يتم حفظ الخصم الآن
+      discount: finalDiscount,
       paidAmount: safeNumber(document.getElementById('paidAmount').value),
       paymentMethod: document.getElementById('paymentMethod').value,
       items: validItems.map(i => ({ barcode: i.barcode, name: i.name, quantity: i.qty, price: i.price, vat_rate: i.vatRate }))
@@ -1176,20 +1175,20 @@
     const saveInvoiceBtn = document.getElementById('saveInvoiceBtn');
     if (saveInvoiceBtn) { saveInvoiceBtn.addEventListener('click', function(e) { e.preventDefault(); saveInvoice(); }); }
 
-    // ========== أحداث الخصم (معدلة) ==========
+    // ========== ✅ أحداث الخصم (معدلة بشكل نهائي) ==========
     const discountInput = document.getElementById('discount');
     const discountPercentInput = document.getElementById('discountPercent');
     const discountVatCheckbox = document.getElementById('discountVatCheckbox');
 
     if (discountInput) {
       discountInput.addEventListener('input', function() {
-        if (discountVatCheckbox?.checked) { discountVatCheckbox.checked = false; }
+        if (discountVatCheckbox?.checked) discountVatCheckbox.checked = false;
         updateSummary();
       });
     }
     if (discountPercentInput) {
       discountPercentInput.addEventListener('input', function() {
-        if (discountVatCheckbox?.checked) { discountVatCheckbox.checked = false; }
+        if (discountVatCheckbox?.checked) discountVatCheckbox.checked = false;
         updateSummary();
       });
     }
