@@ -12,7 +12,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
-    /* ========== جميع الأنماط الأساسية ========== */
     * { box-sizing: border-box; }
     body { background: #f0f2f5; font-family: 'Segoe UI', Tahoma, sans-serif; padding-bottom: 30px; }
     .app-header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 20px; border-radius: 0 0 25px 25px; margin-bottom: 25px; }
@@ -43,7 +42,6 @@
     .summary-box { background: #f8f9fa; padding: 15px; border-radius: 15px; border: 1px solid #e9ecef; }
     @media (max-width: 768px) { .btn-sm { font-size: 0.75rem; } table { font-size: 0.8rem; } .nav-tabs { border-radius: 20px; } }
 
-    /* ========== أنماط عرض الفاتورة ========== */
     .invoice-view-box {
       background: white;
       color: #222;
@@ -157,12 +155,10 @@
       text-align: center;
     }
 
-    /* ========== منطقة الطباعة المخفية ========== */
     #printOnlyArea {
       display: none;
     }
 
-    /* ========== أنماط الطباعة ========== */
     @media print {
       @page {
         size: A4 portrait;
@@ -341,7 +337,6 @@
         text-align: center !important;
       }
 
-      /* إخفاء العناصر غير المرغوب فيها أثناء الطباعة */
       .modal,
       .modal-backdrop,
       .app-header,
@@ -408,18 +403,21 @@
               <label class="form-label">Invoice Date</label>
               <input type="date" id="invoiceDate" class="form-control">
             </div>
+
             <div class="col-md-3">
               <label class="form-label">Customer</label>
               <select id="customerSelect" class="form-select">
                 <option value="">Loading customers...</option>
               </select>
             </div>
+
             <div class="col-md-3">
               <label class="form-label">Branch</label>
               <select id="branchSelect" class="form-select">
                 <option value="">-- Select Branch --</option>
               </select>
             </div>
+
             <div class="col-md-2">
               <label class="form-label">Discount</label>
               <input type="number" step="0.01" id="discount" class="form-control" value="0">
@@ -428,10 +426,12 @@
                 <label class="form-check-label" for="discountVatCheckbox">Deduct VAT Value</label>
               </div>
             </div>
+
             <div class="col-md-2">
               <label class="form-label">Discount %</label>
               <input type="number" step="0.1" id="discountPercent" class="form-control" value="0">
             </div>
+
             <div class="col-md-2">
               <label class="form-label">P.O No.</label>
               <div class="input-group">
@@ -441,10 +441,12 @@
                 </button>
               </div>
             </div>
+
             <div class="col-md-2">
               <label class="form-label">Tax Invoice No.</label>
               <input type="text" id="taxInvoiceNumber" class="form-control" placeholder="Tax Invoice No.">
             </div>
+
             <div class="col-md-2">
               <label class="form-label">Upload P.O PDF</label>
               <input type="file" id="poPdfUpload" class="form-control" accept="application/pdf,.pdf">
@@ -590,7 +592,7 @@
   </div>
 </div>
 
-<!-- Modal إضافة عميل -->
+<!-- Modals -->
 <div class="modal fade" id="addCustomerModal" tabindex="-1">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -606,7 +608,6 @@
   </div>
 </div>
 
-<!-- Modal إضافة منتج -->
 <div class="modal fade" id="addProductModal" tabindex="-1">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -623,7 +624,6 @@
   </div>
 </div>
 
-<!-- Modal عرض الفاتورة -->
 <div class="modal fade" id="invoiceViewModal" tabindex="-1">
   <div class="modal-dialog modal-xl modal-dialog-scrollable">
     <div class="modal-content">
@@ -887,7 +887,7 @@
     const qty = safeNumber(row.querySelector('.qty-input')?.value);
     const price = safeNumber(row.querySelector('.price-input')?.value);
     const vatRate = safeNumber(row.querySelector('.vat-input')?.value);
-    const gross = qty * price;
+    const gross = qty * price; // بدون تطبيق خصم نسبي على الأصناف
     const vatAmount = gross * vatRate / 100;
     const total = gross + vatAmount;
     row.querySelector('.gross-cell').innerText = gross.toFixed(2);
@@ -898,42 +898,31 @@
     updateSummary();
   }
 
-  // ========== دالة التحديث الرئيسية ==========
+  // ========== ✅ دالة التحديث الرئيسية (خصم النسبة المئوية على الإجمالي) ==========
   function updateSummary() {
     let subtotal = 0;
     let totalVat = 0;
 
-    const discountPercent = safeNumber(document.getElementById('discountPercent')?.value) || 0;
-
     currentItems.forEach(i => {
-      const originalPrice = i.price;
-      const qty = i.qty;
-      const vatRate = i.vatRate;
-
-      const discountedPrice = originalPrice * (1 - discountPercent / 100);
-      const gross = discountedPrice * qty;
-      const vatAmount = gross * (vatRate / 100);
-
-      subtotal += gross;
-      totalVat += vatAmount;
-
-      const row = document.getElementById(`row-${i.idx}`);
-      if (row) {
-        row.querySelector('.gross-cell').innerText = gross.toFixed(2);
-        row.querySelector('.vatamount-cell').innerText = vatAmount.toFixed(2);
-        row.querySelector('.total-cell').innerText = (gross + vatAmount).toFixed(2);
-        i.gross = gross;
-        i.vatAmount = vatAmount;
-        i.total = gross + vatAmount;
-      }
+      subtotal += safeNumber(i.gross);
+      totalVat += safeNumber(i.vatAmount);
     });
 
-    const numericDiscount = safeNumber(document.getElementById('discount')?.value) || 0;
-    let discount = numericDiscount;
-
+    const discountInput = document.getElementById('discount');
+    const discountPercentInput = document.getElementById('discountPercent');
     const discountVatCheckbox = document.getElementById('discountVatCheckbox');
+
+    let numericDiscount = safeNumber(discountInput?.value) || 0;
+    let percent = safeNumber(discountPercentInput?.value) || 0;
+
+    // الخصم النسبي يُحسب على الإجمالي (subtotal + totalVat)
+    let percentDiscount = (percent * (subtotal + totalVat)) / 100;
+
+    let discount = numericDiscount + percentDiscount;
+
     if (discountVatCheckbox?.checked) {
-      discount = totalVat;
+      // خصم الضريبة: يضاف مبلغ الضريبة إلى الخصم (إلغاء الضريبة)
+      discount += totalVat;
     }
 
     const finalTotal = subtotal + totalVat - discount;
@@ -1301,7 +1290,7 @@
     } catch (e) { console.error(e); alert('خطأ أثناء حفظ الإعدادات'); }
   }
 
-  // ========== ✅ عرض وطباعة الفاتورة (بشكل منظم) ==========
+  // ========== عرض وطباعة الفاتورة ==========
   let currentInvoiceForPrint = null;
 
   async function viewInvoice(invoiceId) {
@@ -1331,7 +1320,6 @@
       ? `<img src="${escapeHtml(logoUrl)}" class="invoice-logo" alt="Logo">`
       : `<div style="width:120px;height:70px;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center;color:#999;">Logo</div>`;
 
-    // جدول الأصناف مع جميع الأعمدة بشكل منظم
     const rowsHtml = items.map((item, index) => {
       const quantity = safeNumber(item.quantity);
       const price = safeNumber(item.price);
@@ -1442,7 +1430,6 @@
     `;
   }
 
-  // ========== طباعة الفاتورة (معدلة) ==========
   function printCurrentInvoice() {
     const invoicePrintArea = document.getElementById('invoicePrintArea');
     const printOnlyArea = document.getElementById('printOnlyArea');
@@ -1509,7 +1496,6 @@
     } catch (e) { console.error(e); alert("حدث خطأ أثناء تحميل الفاتورة للتعديل"); }
   }
 
-  // ========== تعريف الوظائف العامة ==========
   window.viewInvoice = viewInvoice;
   window.editInvoice = async function(id) { await loadInvoiceForEdit(id); };
   window.printInvoice = async function(id) { await viewInvoice(id); setTimeout(() => { printCurrentInvoice(); }, 1000); };
@@ -1552,7 +1538,7 @@
     const saveInvoiceBtn = document.getElementById('saveInvoiceBtn');
     if (saveInvoiceBtn) { saveInvoiceBtn.addEventListener('click', function(e) { e.preventDefault(); saveInvoice(); }); }
 
-    // ========== أحداث الخصم ==========
+    // أحداث الخصم
     const discountInput = document.getElementById('discount');
     const discountPercentInput = document.getElementById('discountPercent');
     const discountVatCheckbox = document.getElementById('discountVatCheckbox');
