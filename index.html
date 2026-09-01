@@ -12,6 +12,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
+    /* ========== جميع الأنماط الأساسية ========== */
     * { box-sizing: border-box; }
     body { background: #f0f2f5; font-family: 'Segoe UI', Tahoma, sans-serif; padding-bottom: 30px; }
     .app-header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 20px; border-radius: 0 0 25px 25px; margin-bottom: 25px; }
@@ -41,53 +42,316 @@
     .stop-scan-btn { margin-top: 15px; background: #dc3545; color: white; border: none; padding: 8px 20px; border-radius: 30px; }
     .summary-box { background: #f8f9fa; padding: 15px; border-radius: 15px; border: 1px solid #e9ecef; }
     @media (max-width: 768px) { .btn-sm { font-size: 0.75rem; } table { font-size: 0.8rem; } .nav-tabs { border-radius: 20px; } }
-    .invoice-view-box { background: white; color: #222; padding: 30px; direction: rtl; font-size: 14px; }
-    .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #2a5298; padding-bottom: 15px; margin-bottom: 20px; }
-    .invoice-header-en { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #2a5298; padding-bottom: 15px; margin-bottom: 20px; direction: ltr; }
-    .invoice-company-en { text-align: left; direction: ltr; line-height: 1.5; font-size: 13px; }
-    .invoice-company-en h2 { margin: 0 0 4px 0; color: #2a5298; font-weight: bold; font-size: 22px; }
-    .invoice-logo-side { width: 360px; text-align: right; }
-    .invoice-logo-side .invoice-logo { width: 320px; max-width: 320px; max-height: 220px; object-fit: contain; }
-    .invoice-company h2 { margin: 0; color: #2a5298; font-weight: bold; }
-    .invoice-logo { max-width: 120px; max-height: 80px; object-fit: contain; }
-    .invoice-title { text-align: center; margin: 20px 0; font-size: 26px; font-weight: bold; color: #2a5298; }
-    .invoice-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
-    .invoice-info-box { border: 1px solid #ddd; border-radius: 12px; padding: 12px; background: #fafafa; }
-    .invoice-info-box h6 { color: #2a5298; font-weight: bold; margin-bottom: 10px; }
-    .invoice-view-box table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-    .invoice-view-box th { background: #2a5298; color: white; padding: 8px; border: 1px solid #ddd; text-align: center; }
-    .invoice-view-box td { padding: 8px; border: 1px solid #ddd; text-align: center; }
-    .invoice-totals { width: 320px; margin-right: auto; margin-top: 20px; border: 1px solid #ddd; border-radius: 12px; overflow: hidden; }
-    .invoice-totals-row { display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #eee; }
-    .invoice-totals-row:last-child { border-bottom: none; background: #2a5298; color: white; font-weight: bold; font-size: 16px; }
-    .invoice-footer-note { margin-top: 30px; border-top: 1px solid #ddd; padding-top: 15px; color: #555; font-size: 13px; }
-    #printOnlyArea { display: none; }
+
+    /* ========== أنماط عرض الفاتورة ========== */
+    .invoice-view-box {
+      background: white;
+      color: #222;
+      padding: 30px;
+      direction: rtl;
+      font-size: 14px;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+    .invoice-header-en {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 3px solid #2a5298;
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+      direction: ltr;
+    }
+    .invoice-company-en {
+      text-align: left;
+      direction: ltr;
+      line-height: 1.6;
+      font-size: 13px;
+    }
+    .invoice-company-en h2 {
+      margin: 0 0 4px 0;
+      color: #2a5298;
+      font-weight: bold;
+      font-size: 22px;
+    }
+    .invoice-logo-side {
+      width: 360px;
+      text-align: right;
+    }
+    .invoice-logo-side .invoice-logo {
+      width: 320px;
+      max-width: 320px;
+      max-height: 220px;
+      object-fit: contain;
+    }
+    .invoice-title {
+      text-align: center;
+      margin: 20px 0;
+      font-size: 26px;
+      font-weight: bold;
+      color: #2a5298;
+    }
+    .invoice-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .invoice-info-box {
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 12px;
+      background: #fafafa;
+    }
+    .invoice-info-box h6 {
+      color: #2a5298;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .invoice-view-box table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 13px;
+    }
+    .invoice-view-box th {
+      background: #2a5298;
+      color: white;
+      padding: 10px 8px;
+      border: 1px solid #ddd;
+      text-align: center;
+      font-weight: bold;
+    }
+    .invoice-view-box td {
+      padding: 8px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+    .invoice-totals {
+      width: 320px;
+      margin-right: auto;
+      margin-top: 20px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .invoice-totals-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid #eee;
+    }
+    .invoice-totals-row:last-child {
+      border-bottom: none;
+      background: #2a5298;
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    .invoice-footer-note {
+      margin-top: 30px;
+      border-top: 1px solid #ddd;
+      padding-top: 15px;
+      color: #555;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* ========== منطقة الطباعة المخفية ========== */
+    #printOnlyArea {
+      display: none;
+    }
+
+    /* ========== أنماط الطباعة ========== */
     @media print {
-      @page { size: A4 portrait; margin: 10mm; }
-      html, body { background: white !important; margin: 0 !important; padding: 0 !important; width: 100% !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      body * { visibility: hidden !important; }
-      #printOnlyArea, #printOnlyArea * { visibility: visible !important; }
-      #printOnlyArea { display: block !important; position: absolute !important; inset: 0 !important; width: 100% !important; background: white !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; }
-      #printOnlyArea .invoice-view-box { width: 100% !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; background: white !important; color: #222 !important; direction: rtl !important; font-size: 12px !important; }
-      #printOnlyArea .invoice-header { display: flex !important; justify-content: space-between !important; align-items: flex-start !important; border-bottom: 3px solid #2a5298 !important; padding-bottom: 12px !important; margin-bottom: 16px !important; }
-      #printOnlyArea .invoice-company h2 { margin: 0 !important; color: #2a5298 !important; font-weight: bold !important; font-size: 22px !important; }
-      #printOnlyArea .invoice-title { text-align: center !important; margin: 16px 0 !important; font-size: 24px !important; font-weight: bold !important; color: #2a5298 !important; }
-      #printOnlyArea .invoice-info-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 12px !important; margin-bottom: 16px !important; }
-      #printOnlyArea .invoice-info-box { border: 1px solid #ddd !important; border-radius: 10px !important; padding: 10px !important; background: #fafafa !important; }
-      #printOnlyArea .invoice-info-box h6 { color: #2a5298 !important; font-weight: bold !important; margin-bottom: 8px !important; }
-      #printOnlyArea table { width: 100% !important; border-collapse: collapse !important; margin-top: 12px !important; table-layout: fixed !important; }
-      #printOnlyArea th { background: #2a5298 !important; color: white !important; padding: 6px !important; border: 1px solid #ddd !important; text-align: center !important; font-size: 11px !important; }
-      #printOnlyArea .invoice-header-en { display: flex !important; flex-direction: row-reverse !important; justify-content: space-between !important; align-items: flex-start !important; border-bottom: 3px solid #2a5298 !important; padding-bottom: 12px !important; margin-bottom: 16px !important; direction: ltr !important; }
-      #printOnlyArea .invoice-company-en { text-align: left !important; direction: ltr !important; font-size: 12px !important; }
-      #printOnlyArea .invoice-company-en h2 { color: #2a5298 !important; font-weight: bold !important; font-size: 21px !important; }
-      #printOnlyArea .invoice-logo-side { width: 360px !important; text-align: right !important; }
-      #printOnlyArea .invoice-logo-side .invoice-logo { width: 320px !important; max-width: 320px !important; max-height: 220px !important; object-fit: contain !important; }
-      #printOnlyArea td { padding: 6px !important; border: 1px solid #ddd !important; text-align: center !important; font-size: 11px !important; word-break: break-word !important; }
-      #printOnlyArea .invoice-totals { width: 320px !important; margin-right: auto !important; margin-top: 16px !important; border: 1px solid #ddd !important; border-radius: 10px !important; overflow: hidden !important; page-break-inside: avoid !important; }
-      #printOnlyArea .invoice-totals-row { display: flex !important; justify-content: space-between !important; padding: 8px 12px !important; border-bottom: 1px solid #eee !important; }
-      #printOnlyArea .invoice-totals-row:last-child { border-bottom: none !important; background: #2a5298 !important; color: white !important; font-weight: bold !important; }
-      #printOnlyArea .invoice-footer-note { margin-top: 20px !important; border-top: 1px solid #ddd !important; padding-top: 12px !important; color: #555 !important; font-size: 12px !important; }
-      .modal, .modal-backdrop, .app-header, .nav-tabs, .card, .btn, .container-fluid { display: none !important; }
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+
+      html, body {
+        background: white !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body * {
+        visibility: hidden !important;
+      }
+
+      #printOnlyArea,
+      #printOnlyArea * {
+        visibility: visible !important;
+      }
+
+      #printOnlyArea {
+        display: block !important;
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        background: white !important;
+        padding: 20px !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+
+      #printOnlyArea .invoice-view-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 10px 20px !important;
+        margin: 0 !important;
+        background: white !important;
+        color: #222 !important;
+        direction: rtl !important;
+        font-size: 12px !important;
+      }
+
+      #printOnlyArea .invoice-header-en {
+        display: flex !important;
+        flex-direction: row-reverse !important;
+        justify-content: space-between !important;
+        align-items: flex-start !important;
+        border-bottom: 3px solid #2a5298 !important;
+        padding-bottom: 12px !important;
+        margin-bottom: 16px !important;
+        direction: ltr !important;
+      }
+
+      #printOnlyArea .invoice-company-en {
+        text-align: left !important;
+        direction: ltr !important;
+        font-size: 12px !important;
+        line-height: 1.5 !important;
+      }
+
+      #printOnlyArea .invoice-company-en h2 {
+        color: #2a5298 !important;
+        font-weight: bold !important;
+        font-size: 20px !important;
+        margin: 0 0 4px 0 !important;
+      }
+
+      #printOnlyArea .invoice-logo-side {
+        width: 300px !important;
+        text-align: right !important;
+      }
+
+      #printOnlyArea .invoice-logo-side .invoice-logo {
+        width: 280px !important;
+        max-width: 280px !important;
+        max-height: 180px !important;
+        object-fit: contain !important;
+      }
+
+      #printOnlyArea .invoice-title {
+        text-align: center !important;
+        margin: 14px 0 !important;
+        font-size: 22px !important;
+        font-weight: bold !important;
+        color: #2a5298 !important;
+      }
+
+      #printOnlyArea .invoice-info-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 12px !important;
+        margin-bottom: 14px !important;
+      }
+
+      #printOnlyArea .invoice-info-box {
+        border: 1px solid #ddd !important;
+        border-radius: 8px !important;
+        padding: 10px !important;
+        background: #fafafa !important;
+      }
+
+      #printOnlyArea .invoice-info-box h6 {
+        color: #2a5298 !important;
+        font-weight: bold !important;
+        margin-bottom: 6px !important;
+        font-size: 12px !important;
+      }
+
+      #printOnlyArea .invoice-info-box div {
+        font-size: 11px !important;
+        line-height: 1.5 !important;
+      }
+
+      #printOnlyArea table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        margin-top: 12px !important;
+        table-layout: fixed !important;
+        font-size: 11px !important;
+      }
+
+      #printOnlyArea th {
+        background: #2a5298 !important;
+        color: white !important;
+        padding: 6px 5px !important;
+        border: 1px solid #ddd !important;
+        text-align: center !important;
+        font-size: 10px !important;
+        font-weight: bold !important;
+      }
+
+      #printOnlyArea td {
+        padding: 5px !important;
+        border: 1px solid #ddd !important;
+        text-align: center !important;
+        font-size: 10px !important;
+        word-break: break-word !important;
+      }
+
+      #printOnlyArea .invoice-totals {
+        width: 280px !important;
+        margin-right: auto !important;
+        margin-top: 14px !important;
+        border: 1px solid #ddd !important;
+        border-radius: 8px !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        font-size: 12px !important;
+      }
+
+      #printOnlyArea .invoice-totals-row {
+        display: flex !important;
+        justify-content: space-between !important;
+        padding: 6px 12px !important;
+        border-bottom: 1px solid #eee !important;
+      }
+
+      #printOnlyArea .invoice-totals-row:last-child {
+        border-bottom: none !important;
+        background: #2a5298 !important;
+        color: white !important;
+        font-weight: bold !important;
+        font-size: 13px !important;
+      }
+
+      #printOnlyArea .invoice-footer-note {
+        margin-top: 16px !important;
+        border-top: 1px solid #ddd !important;
+        padding-top: 10px !important;
+        color: #555 !important;
+        font-size: 11px !important;
+        text-align: center !important;
+      }
+
+      /* إخفاء العناصر غير المرغوب فيها أثناء الطباعة */
+      .modal,
+      .modal-backdrop,
+      .app-header,
+      .nav-tabs,
+      .card,
+      .btn,
+      .container-fluid,
+      #printOnlyArea .btn {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -144,21 +408,18 @@
               <label class="form-label">Invoice Date</label>
               <input type="date" id="invoiceDate" class="form-control">
             </div>
-
             <div class="col-md-3">
               <label class="form-label">Customer</label>
               <select id="customerSelect" class="form-select">
                 <option value="">Loading customers...</option>
               </select>
             </div>
-
             <div class="col-md-3">
               <label class="form-label">Branch</label>
               <select id="branchSelect" class="form-select">
                 <option value="">-- Select Branch --</option>
               </select>
             </div>
-
             <div class="col-md-2">
               <label class="form-label">Discount</label>
               <input type="number" step="0.01" id="discount" class="form-control" value="0">
@@ -167,12 +428,10 @@
                 <label class="form-check-label" for="discountVatCheckbox">Deduct VAT Value</label>
               </div>
             </div>
-
             <div class="col-md-2">
               <label class="form-label">Discount %</label>
               <input type="number" step="0.1" id="discountPercent" class="form-control" value="0">
             </div>
-
             <div class="col-md-2">
               <label class="form-label">P.O No.</label>
               <div class="input-group">
@@ -182,12 +441,10 @@
                 </button>
               </div>
             </div>
-
             <div class="col-md-2">
               <label class="form-label">Tax Invoice No.</label>
               <input type="text" id="taxInvoiceNumber" class="form-control" placeholder="Tax Invoice No.">
             </div>
-
             <div class="col-md-2">
               <label class="form-label">Upload P.O PDF</label>
               <input type="file" id="poPdfUpload" class="form-control" accept="application/pdf,.pdf">
@@ -641,57 +898,46 @@
     updateSummary();
   }
 
-  // ========== ✅ دالة التحديث الرئيسية (مع تطبيق الخصم النسبي على كل صنف) ==========
+  // ========== دالة التحديث الرئيسية ==========
   function updateSummary() {
-    // 1. حساب subtotal والضريبة مع تطبيق الخصم النسبي على كل صنف
     let subtotal = 0;
     let totalVat = 0;
 
     const discountPercent = safeNumber(document.getElementById('discountPercent')?.value) || 0;
 
     currentItems.forEach(i => {
-      // السعر الأصلي للصنف
       const originalPrice = i.price;
       const qty = i.qty;
       const vatRate = i.vatRate;
 
-      // تطبيق الخصم النسبي على سعر الصنف
       const discountedPrice = originalPrice * (1 - discountPercent / 100);
-      const gross = discountedPrice * qty; // الإجمالي بعد الخصم
+      const gross = discountedPrice * qty;
       const vatAmount = gross * (vatRate / 100);
 
       subtotal += gross;
       totalVat += vatAmount;
 
-      // تحديث خلايا العرض (Gross, VAT, Total) في الجدول
       const row = document.getElementById(`row-${i.idx}`);
       if (row) {
         row.querySelector('.gross-cell').innerText = gross.toFixed(2);
         row.querySelector('.vatamount-cell').innerText = vatAmount.toFixed(2);
         row.querySelector('.total-cell').innerText = (gross + vatAmount).toFixed(2);
-        // تحديث بيانات الـ item
         i.gross = gross;
         i.vatAmount = vatAmount;
         i.total = gross + vatAmount;
       }
     });
 
-    // 2. الخصم الرقمي (القيمة الثابتة)
     const numericDiscount = safeNumber(document.getElementById('discount')?.value) || 0;
-
-    // 3. الخصم النهائي (يُطبق على الإجمالي)
     let discount = numericDiscount;
 
-    // 4. إذا تم تفعيل خصم الضريبة، يصبح الخصم = قيمة الضريبة (يلغيها)
     const discountVatCheckbox = document.getElementById('discountVatCheckbox');
     if (discountVatCheckbox?.checked) {
       discount = totalVat;
     }
 
-    // 5. الإجمالي النهائي = subtotal + totalVat - discount
     const finalTotal = subtotal + totalVat - discount;
 
-    // 6. عرض القيم
     document.getElementById('subtotal').innerText = subtotal.toFixed(2);
     document.getElementById('totalVat').innerText = totalVat.toFixed(2);
     document.getElementById('discountDisplay').innerText = discount.toFixed(2);
@@ -790,7 +1036,7 @@
     } catch (err) { console.error(err); alert('تعذر فتح الكاميرا للـ PO'); closeScanner(); }
   }
 
-  // ========== دوال PDF (مختصرة) ==========
+  // ========== دوال PDF ==========
   function setPoPdfStatus(message, isError = false) {
     const status = document.getElementById('poPdfStatus');
     if (!status) return;
@@ -977,7 +1223,7 @@
     updateSummary();
   }
 
-  // ========== ✅ حفظ الفاتورة (مع حفظ الخصم) ==========
+  // ========== حفظ الفاتورة ==========
   async function saveInvoice() {
     const customerSelect = document.getElementById('customerSelect');
     const customerId = customerSelect.value;
@@ -992,7 +1238,6 @@
     const validItems = currentItems.filter(i => i.name && safeNumber(i.qty) > 0);
     if (validItems.length === 0) { alert('أضف صنفاً واحداً على الأقل'); return; }
 
-    // ✅ حساب الخصم النهائي من الواجهة
     const finalDiscount = safeNumber(document.getElementById('discountDisplay').innerText);
 
     const invoiceData = {
@@ -1056,8 +1301,9 @@
     } catch (e) { console.error(e); alert('خطأ أثناء حفظ الإعدادات'); }
   }
 
-  // ========== عرض وطباعة الفاتورة ==========
+  // ========== ✅ عرض وطباعة الفاتورة (بشكل منظم) ==========
   let currentInvoiceForPrint = null;
+
   async function viewInvoice(invoiceId) {
     try {
       const data = await apiCall('getInvoiceDetails', 'GET', null, { invoice_id: invoiceId });
@@ -1080,7 +1326,12 @@
     const companyAddress = settings.address || "";
     const logoUrl = settings.logo_url || "";
     const footerNote = settings.invoice_footer || "شكرًا لتعاملكم معنا";
-    const logoHtml = logoUrl ? `<img src="${escapeHtml(logoUrl)}" class="invoice-logo" alt="Logo">` : `<div style="width:120px;height:70px;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center;color:#999;">Logo</div>`;
+
+    const logoHtml = logoUrl
+      ? `<img src="${escapeHtml(logoUrl)}" class="invoice-logo" alt="Logo">`
+      : `<div style="width:120px;height:70px;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center;color:#999;">Logo</div>`;
+
+    // جدول الأصناف مع جميع الأعمدة بشكل منظم
     const rowsHtml = items.map((item, index) => {
       const quantity = safeNumber(item.quantity);
       const price = safeNumber(item.price);
@@ -1088,25 +1339,133 @@
       const vatAmount = safeNumber(item.vat_amount);
       const total = safeNumber(item.total);
       const gross = quantity * price;
-      return `<tr><td>${index+1}</td><td>${escapeHtml(item.barcode||"")}</td><td style="text-align:right;">${escapeHtml(item.product_name||item.name||"")}</td><td>${quantity}</td><td>${price.toFixed(2)}</td><td>${gross.toFixed(2)}</td><td>${vatRate}%</td><td>${vatAmount.toFixed(2)}</td><td>${total.toFixed(2)}</td></tr>`;
+
+      return `
+        <tr>
+          <td style="text-align:center;">${index + 1}</td>
+          <td style="text-align:center;">${escapeHtml(item.barcode || "")}</td>
+          <td style="text-align:right;">${escapeHtml(item.product_name || item.name || "")}</td>
+          <td style="text-align:center;">${quantity}</td>
+          <td style="text-align:center;">${price.toFixed(2)}</td>
+          <td style="text-align:center;">${gross.toFixed(2)}</td>
+          <td style="text-align:center;">${vatRate}%</td>
+          <td style="text-align:center;">${vatAmount.toFixed(2)}</td>
+          <td style="text-align:center;">${total.toFixed(2)}</td>
+        </tr>
+      `;
     }).join("");
+
     return `
-      <div class="invoice-header-en"><div class="invoice-logo-side">${logoHtml}</div><div class="invoice-company-en"><h2>${escapeHtml(companyName)}</h2><div>${escapeHtml(companyAddress)}</div><div>Phone: ${escapeHtml(companyPhone)}</div><div>Email: ${escapeHtml(companyEmail)}</div><div>Tax No.: ${escapeHtml(companyTax)}</div><div>Commercial Register: ${escapeHtml(commercialRegister)}</div></div></div>
+      <div class="invoice-header-en">
+        <div class="invoice-logo-side">
+          ${logoHtml}
+        </div>
+        <div class="invoice-company-en">
+          <h2>${escapeHtml(companyName)}</h2>
+          <div>${escapeHtml(companyAddress)}</div>
+          <div>Phone: ${escapeHtml(companyPhone)}</div>
+          <div>Email: ${escapeHtml(companyEmail)}</div>
+          <div>Tax No.: ${escapeHtml(companyTax)}</div>
+          <div>Commercial Register: ${escapeHtml(commercialRegister)}</div>
+        </div>
+      </div>
+
       <div class="invoice-title">Sales Invoice</div>
-      <div class="invoice-info-grid"><div class="invoice-info-box" style="direction:ltr;text-align:left;"><h6>Invoice Details</h6><div><strong>Invoice No.:</strong> ${escapeHtml(invoice.invoice_id||"")}</div><div><strong>Tax Invoice No.:</strong> ${escapeHtml(invoice.tax_invoice_number||"")}</div><div><strong>Date:</strong> ${formatDate(invoice.date)}</div><div><strong>P.O No.:</strong> ${escapeHtml(invoice.po_number||"")}</div><div><strong>Status:</strong> ${escapeHtml(invoice.status||"")}</div></div><div class="invoice-info-box" style="direction:ltr;text-align:left;"><h6>Customer Details</h6><div><strong>Customer Name:</strong> ${escapeHtml(invoice.customer_name||"")}</div><div><strong>Customer ID:</strong> ${escapeHtml(invoice.customer_id||"")}</div><div><strong>Branch:</strong> ${escapeHtml(invoice.branch_name||"")}</div><div><strong>Vendor No.:</strong> ${escapeHtml(invoice.vendor_no||invoice.vendor_number||"")}</div></div></div>
-      <table><thead><tr><th>#</th><th>Barcode</th><th>Item Description</th><th>Qty</th><th>Unit Price</th><th>Gross</th><th>VAT %</th><th>VAT Amount</th><th>Total</th></tr></thead><tbody>${rowsHtml}</tbody></table>
-      <div class="invoice-totals"><div class="invoice-totals-row"><span>Subtotal</span><span>${safeNumber(invoice.subtotal).toFixed(2)}</span></div><div class="invoice-totals-row"><span>Total VAT</span><span>${safeNumber(invoice.vat_total).toFixed(2)}</span></div><div class="invoice-totals-row"><span>Discount</span><span>${safeNumber(invoice.discount).toFixed(2)}</span></div><div class="invoice-totals-row"><span>Grand Total</span><span>${safeNumber(invoice.total).toFixed(2)}</span></div><div class="invoice-totals-row"><span>Paid Amount</span><span>${safeNumber(invoice.paid_amount).toFixed(2)}</span></div><div class="invoice-totals-row"><span>Balance Due</span><span>${safeNumber(invoice.remaining_amount).toFixed(2)}</span></div></div>
-      <div class="invoice-footer-note">${escapeHtml(footerNote)}</div>
+
+      <div class="invoice-info-grid">
+        <div class="invoice-info-box" style="direction:ltr; text-align:left;">
+          <h6>Customer Details</h6>
+          <div><strong>Customer Name:</strong> ${escapeHtml(invoice.customer_name || "")}</div>
+          <div><strong>Customer ID:</strong> ${escapeHtml(invoice.customer_id || "")}</div>
+          <div><strong>Branch:</strong> ${escapeHtml(invoice.branch_name || "")}</div>
+          <div><strong>Vendor No.:</strong> ${escapeHtml(invoice.vendor_no || invoice.vendor_number || "")}</div>
+        </div>
+        <div class="invoice-info-box" style="direction:ltr; text-align:left;">
+          <h6>Invoice Details</h6>
+          <div><strong>Invoice No.:</strong> ${escapeHtml(invoice.invoice_id || "")}</div>
+          <div><strong>Tax Invoice No.:</strong> ${escapeHtml(invoice.tax_invoice_number || "")}</div>
+          <div><strong>Date:</strong> ${formatDate(invoice.date)}</div>
+          <div><strong>P.O No.:</strong> ${escapeHtml(invoice.po_number || "")}</div>
+          <div><strong>Status:</strong> ${escapeHtml(invoice.status || "")}</div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Barcode</th>
+            <th>Item Description</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Gross</th>
+            <th>VAT %</th>
+            <th>VAT Amount</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+
+      <div class="invoice-totals">
+        <div class="invoice-totals-row">
+          <span>Subtotal</span>
+          <span>${safeNumber(invoice.subtotal).toFixed(2)}</span>
+        </div>
+        <div class="invoice-totals-row">
+          <span>Total VAT</span>
+          <span>${safeNumber(invoice.vat_total).toFixed(2)}</span>
+        </div>
+        <div class="invoice-totals-row">
+          <span>Discount</span>
+          <span>${safeNumber(invoice.discount).toFixed(2)}</span>
+        </div>
+        <div class="invoice-totals-row">
+          <span>Grand Total</span>
+          <span>${safeNumber(invoice.total).toFixed(2)}</span>
+        </div>
+        <div class="invoice-totals-row">
+          <span>Paid Amount</span>
+          <span>${safeNumber(invoice.paid_amount).toFixed(2)}</span>
+        </div>
+        <div class="invoice-totals-row">
+          <span>Balance Due</span>
+          <span>${safeNumber(invoice.remaining_amount).toFixed(2)}</span>
+        </div>
+      </div>
+
+      <div class="invoice-footer-note">
+        ${escapeHtml(footerNote)}
+      </div>
     `;
   }
 
+  // ========== طباعة الفاتورة (معدلة) ==========
   function printCurrentInvoice() {
     const invoicePrintArea = document.getElementById('invoicePrintArea');
     const printOnlyArea = document.getElementById('printOnlyArea');
-    if (!invoicePrintArea || !invoicePrintArea.innerHTML.trim()) { alert("لا توجد فاتورة للطباعة"); return; }
-    if (!printOnlyArea) { alert("منطقة الطباعة غير موجودة"); return; }
-    printOnlyArea.innerHTML = `<div class="invoice-view-box">${invoicePrintArea.innerHTML}</div>`;
-    setTimeout(() => { window.print(); }, 300);
+
+    if (!invoicePrintArea || !invoicePrintArea.innerHTML.trim()) {
+      alert("لا توجد فاتورة للطباعة");
+      return;
+    }
+
+    if (!printOnlyArea) {
+      alert("منطقة الطباعة غير موجودة");
+      return;
+    }
+
+    printOnlyArea.innerHTML = `
+      <div class="invoice-view-box">
+        ${invoicePrintArea.innerHTML}
+      </div>
+    `;
+
+    setTimeout(() => {
+      window.print();
+    }, 500);
   }
 
   async function loadInvoiceForEdit(invoiceId) {
@@ -1193,7 +1552,7 @@
     const saveInvoiceBtn = document.getElementById('saveInvoiceBtn');
     if (saveInvoiceBtn) { saveInvoiceBtn.addEventListener('click', function(e) { e.preventDefault(); saveInvoice(); }); }
 
-    // ========== ✅ أحداث الخصم ==========
+    // ========== أحداث الخصم ==========
     const discountInput = document.getElementById('discount');
     const discountPercentInput = document.getElementById('discountPercent');
     const discountVatCheckbox = document.getElementById('discountVatCheckbox');
