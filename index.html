@@ -641,36 +641,54 @@
     updateSummary();
   }
 
-  // ========== ✅ دالة التحديث الرئيسية (مع حل مشكلة الخصمين معاً) ==========
+  // ========== ✅ دالة التحديث الرئيسية (مع تطبيق الخصم النسبي على كل صنف) ==========
   function updateSummary() {
+    // 1. حساب subtotal والضريبة مع تطبيق الخصم النسبي على كل صنف
     let subtotal = 0;
     let totalVat = 0;
 
+    const discountPercent = safeNumber(document.getElementById('discountPercent')?.value) || 0;
+
     currentItems.forEach(i => {
-      subtotal += safeNumber(i.gross);
-      totalVat += safeNumber(i.vatAmount);
+      // السعر الأصلي للصنف
+      const originalPrice = i.price;
+      const qty = i.qty;
+      const vatRate = i.vatRate;
+
+      // تطبيق الخصم النسبي على سعر الصنف
+      const discountedPrice = originalPrice * (1 - discountPercent / 100);
+      const gross = discountedPrice * qty; // الإجمالي بعد الخصم
+      const vatAmount = gross * (vatRate / 100);
+
+      subtotal += gross;
+      totalVat += vatAmount;
+
+      // تحديث خلايا العرض (Gross, VAT, Total) في الجدول
+      const row = document.getElementById(`row-${i.idx}`);
+      if (row) {
+        row.querySelector('.gross-cell').innerText = gross.toFixed(2);
+        row.querySelector('.vatamount-cell').innerText = vatAmount.toFixed(2);
+        row.querySelector('.total-cell').innerText = (gross + vatAmount).toFixed(2);
+        // تحديث بيانات الـ item
+        i.gross = gross;
+        i.vatAmount = vatAmount;
+        i.total = gross + vatAmount;
+      }
     });
 
-    const discountInput = document.getElementById('discount');
-    const discountPercentInput = document.getElementById('discountPercent');
+    // 2. الخصم الرقمي (القيمة الثابتة)
+    const numericDiscount = safeNumber(document.getElementById('discount')?.value) || 0;
+
+    // 3. الخصم النهائي (يُطبق على الإجمالي)
+    let discount = numericDiscount;
+
+    // 4. إذا تم تفعيل خصم الضريبة، يصبح الخصم = قيمة الضريبة (يلغيها)
     const discountVatCheckbox = document.getElementById('discountVatCheckbox');
-
-    // 1. قراءة القيم من الحقول
-    let numericDiscount = safeNumber(discountInput?.value);
-    let percent = safeNumber(discountPercentInput?.value);
-
-    // 2. حساب الخصم النسبي على subtotal فقط (بدون ضريبة)
-    const percentDiscount = (percent * subtotal) / 100;
-
-    // 3. الخصم الأساسي = الرقمي + النسبي
-    let discount = numericDiscount + percentDiscount;
-
-    // 4. إذا تم تفعيل خصم الضريبة، override الخصم
     if (discountVatCheckbox?.checked) {
       discount = totalVat;
     }
 
-    // 5. حساب الإجمالي النهائي
+    // 5. الإجمالي النهائي = subtotal + totalVat - discount
     const finalTotal = subtotal + totalVat - discount;
 
     // 6. عرض القيم
@@ -1175,7 +1193,7 @@
     const saveInvoiceBtn = document.getElementById('saveInvoiceBtn');
     if (saveInvoiceBtn) { saveInvoiceBtn.addEventListener('click', function(e) { e.preventDefault(); saveInvoice(); }); }
 
-    // ========== ✅ أحداث الخصم (معدلة بشكل نهائي) ==========
+    // ========== ✅ أحداث الخصم ==========
     const discountInput = document.getElementById('discount');
     const discountPercentInput = document.getElementById('discountPercent');
     const discountVatCheckbox = document.getElementById('discountVatCheckbox');
@@ -1194,7 +1212,6 @@
     }
     if (discountVatCheckbox) {
       discountVatCheckbox.addEventListener('change', function() {
-        // لا نعدل أي قيم في الحقول، فقط نعيد الحساب
         updateSummary();
       });
     }
