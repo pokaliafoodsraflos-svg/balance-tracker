@@ -12,7 +12,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
-    /* جميع الأنماط كما هي في الكود الأصلي (تم حذفها للاختصار، ولكن يتم الاحتفاظ بها) */
     * { box-sizing: border-box; }
     body { background: #f0f2f5; font-family: 'Segoe UI', Tahoma, sans-serif; padding-bottom: 30px; }
     .app-header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 20px; border-radius: 0 0 25px 25px; margin-bottom: 25px; }
@@ -642,7 +641,7 @@
     updateSummary();
   }
 
-  // ========== دالة التحديث الرئيسية (مع نسبة الخصم) ==========
+  // ========== ✅ دالة التحديث الرئيسية (مع حل مشكلة الخصم) ==========
   function updateSummary() {
     let subtotal = 0;
     let totalVat = 0;
@@ -656,24 +655,26 @@
     const discountPercentInput = document.getElementById('discountPercent');
     const discountVatCheckbox = document.getElementById('discountVatCheckbox');
 
-    let discount = safeNumber(discountInput?.value);
+    // 1. قراءة القيم من الحقول (دون تعديلها)
+    let numericDiscount = safeNumber(discountInput?.value);
+    let percent = safeNumber(discountPercentInput?.value);
 
-    // حساب الخصم من النسبة المئوية
-    const percent = safeNumber(discountPercentInput?.value);
-    if (percent > 0) {
-      const percentDiscount = (subtotal * percent) / 100;
-      discount += percentDiscount;
-    }
+    // 2. حساب الخصم النسبي (على الإجمالي بما في ذلك الضريبة)
+    const baseForPercent = subtotal + totalVat;
+    const percentDiscount = (percent * baseForPercent) / 100;
 
-    // إذا تم تفعيل خيار خصم الضريبة
+    // 3. الخصم الأساسي = الرقمي + النسبي
+    let discount = numericDiscount + percentDiscount;
+
+    // 4. إذا تم تفعيل خصم الضريبة، override الخصم
     if (discountVatCheckbox?.checked) {
       discount = totalVat;
-      if (discountInput) discountInput.value = totalVat.toFixed(2);
-      if (discountPercentInput) discountPercentInput.value = 0;
     }
 
+    // 5. حساب الإجمالي النهائي
     const finalTotal = subtotal + totalVat - discount;
 
+    // 6. عرض القيم
     document.getElementById('subtotal').innerText = subtotal.toFixed(2);
     document.getElementById('totalVat').innerText = totalVat.toFixed(2);
     document.getElementById('discountDisplay').innerText = discount.toFixed(2);
@@ -772,7 +773,7 @@
     } catch (err) { console.error(err); alert('تعذر فتح الكاميرا للـ PO'); closeScanner(); }
   }
 
-  // ========== دوال PDF ==========
+  // ========== دوال PDF (مختصرة) ==========
   function setPoPdfStatus(message, isError = false) {
     const status = document.getElementById('poPdfStatus');
     if (!status) return;
@@ -959,7 +960,7 @@
     updateSummary();
   }
 
-  // ========== حفظ الفاتورة ==========
+  // ========== ✅ حفظ الفاتورة (مع حفظ الخصم) ==========
   async function saveInvoice() {
     const customerSelect = document.getElementById('customerSelect');
     const customerId = customerSelect.value;
@@ -974,6 +975,9 @@
     const validItems = currentItems.filter(i => i.name && safeNumber(i.qty) > 0);
     if (validItems.length === 0) { alert('أضف صنفاً واحداً على الأقل'); return; }
 
+    // ✅ حساب الخصم النهائي من الواجهة
+    const finalDiscount = safeNumber(document.getElementById('discountDisplay').innerText);
+
     const invoiceData = {
       action: editMode ? 'updateInvoice' : 'saveInvoice',
       invoice_id: editingInvoiceId,
@@ -985,7 +989,7 @@
       date: document.getElementById('invoiceDate')?.value || new Date().toISOString().split('T')[0],
       po_number: document.getElementById('poNumber').value,
       tax_invoice_number: document.getElementById('taxInvoiceNumber')?.value || "",
-      discount: 0, // تم إلغاء حفظ الخصم في قاعدة البيانات (يمكنك تغيير إلى safeNumber إذا أردت حفظه)
+      discount: finalDiscount, // ✅ يتم حفظ الخصم الآن
       paidAmount: safeNumber(document.getElementById('paidAmount').value),
       paymentMethod: document.getElementById('paymentMethod').value,
       items: validItems.map(i => ({ barcode: i.barcode, name: i.name, quantity: i.qty, price: i.price, vat_rate: i.vatRate }))
@@ -1172,7 +1176,7 @@
     const saveInvoiceBtn = document.getElementById('saveInvoiceBtn');
     if (saveInvoiceBtn) { saveInvoiceBtn.addEventListener('click', function(e) { e.preventDefault(); saveInvoice(); }); }
 
-    // أحداث الخصم والنسبة
+    // ========== أحداث الخصم (معدلة) ==========
     const discountInput = document.getElementById('discount');
     const discountPercentInput = document.getElementById('discountPercent');
     const discountVatCheckbox = document.getElementById('discountVatCheckbox');
@@ -1191,14 +1195,7 @@
     }
     if (discountVatCheckbox) {
       discountVatCheckbox.addEventListener('change', function() {
-        if (this.checked) {
-          let totalVat = 0;
-          currentItems.forEach(i => { totalVat += safeNumber(i.vatAmount); });
-          if (discountInput) discountInput.value = totalVat.toFixed(2);
-          if (discountPercentInput) discountPercentInput.value = 0;
-        } else {
-          if (discountInput) discountInput.value = 0;
-        }
+        // لا نعدل أي قيم في الحقول، فقط نعيد الحساب
         updateSummary();
       });
     }
